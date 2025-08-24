@@ -1,0 +1,192 @@
+﻿@model ADOExample.Models.Product
+
+@{
+    ViewBag.Title = "Edit";
+}
+
+<h2>Edit</h2>
+@if (TempData["ErrorMsg"] != null)
+{
+    <div class="alert alert-info">
+        @TempData["ErrorMsg"]
+    </div>
+}
+else if (TempData["SuccessMsg"] != null)
+{
+    <div class="alert alert-info">
+        @TempData["SuccessMsg"]
+    </div>
+}
+else if (TempData["ErrorMsg"] != null)
+{
+    <div class="alert alert-info">
+        @TempData["ErrorMsg"]
+    </div>
+}
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+<div class="form-horizontal">
+    <h4>Product</h4>
+    <hr />
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.productID)
+
+    <div class="form-group">
+        @Html.LabelFor(model => model.ProductName, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.ProductName, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.ProductName, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(model => model.Price, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.Price, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Price, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(model => model.Qty, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.Qty, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Qty, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(model => model.Remarks, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.Remarks, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Remarks, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <!-- State Dropdown-->
+
+    <div class="mb-3 row">
+
+        @Html.LabelFor(model => model.CountryName, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            <select id="CountryID" name="CountryID" class="form-control">
+                <option value="">--Select Country--</option>
+                <option value="@Model.CountryID" selected>@Model.CountryName</option>
+            </select>
+        </div>
+    </div>
+
+
+    <div class="mb-3 row">
+
+        @Html.LabelFor(model => model.StateID, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            <select id="StateID" name="StateID" class="form-control">
+                <option value="">--Select State--</option>
+                <option value="@Model.StateID" selected>@Model.StateName</option>
+            </select>
+        </div>
+    </div>
+    <!-- City Dropdown-->
+    <div class="mb-3 row">
+
+        @Html.LabelFor(model => model.CityID, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            <select id="CityID" name="CityID" class="form-control">
+                <option value="">--Select City--</option>
+                <option value="@Model.CityID" selected>@Model.CityName</option>
+            </select>
+        </div>
+    </div>
+    <!-- File Upload -->
+    @*<div class="mb-3 row">
+
+            @Html.LabelFor(model => model.FilePath, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <input type="file" name="File" class="form-control" />
+            </div>
+
+        </div>*@
+    <!-- File Upload -->
+    <div class="mb-3 row">
+        @Html.LabelFor(model => model.FilePath, htmlAttributes: new { @class = "control-label col-md-2" })
+
+        <div class="col-md-10">
+            <!-- Upload control -->
+            <input type="file" name="File" class="form-control" />
+
+            <!-- Show download link if file already exists -->
+            @if (!string.IsNullOrEmpty(Model.FilePath))
+            {
+                var fileName = System.IO.Path.GetFileName(Model.FilePath);
+        <div class="mt-2">
+            .
+            
+            <a href="@Url.Content(Model.FilePath)" target="_blank">@fileName</a>
+        </div>
+            }
+        </div>
+    </div>
+
+
+
+    <div class="form-group">
+        <div class="col-md-offset-2 col-md-10">
+            <input type="submit" value="Update" class="btn btn-default" />
+        </div>
+    </div>
+</div>
+}
+
+
+
+<div>
+    @Html.ActionLink("Back to List", "Index")
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+    $(document).ready(function () {
+        var selectedCountryID = '@Model.CountryID';
+        var selectedStateID = '@Model.StateID';
+        var selectedCityID = '@Model.CityID';
+
+        // Load countries
+        $.get('/YourController/GetCountries', function (countries) {
+            var $country = $('#CountryID');
+            $country.empty().append('<option value="">--Select Country--</option>');
+            $.each(countries, function (i, country) {
+                $country.append(`<option value="${country.CountryID}" ${country.CountryID == selectedCountryID ? 'selected' : ''}>${country.CountryName}</option>`);
+            });
+
+            // Load states
+            if (selectedCountryID) {
+                $.get('/YourController/GetStates', { countryID: selectedCountryID }, function (states) {
+                    var $state = $('#StateID');
+                    $state.empty().append('<option value="">--Select State--</option>');
+                    $.each(states, function (i, state) {
+                        $state.append(`<option value="${state.StateID}" ${state.StateID == selectedStateID ? 'selected' : ''}>${state.StateName}</option>`);
+                    });
+
+                    // Load cities
+                    if (selectedStateID) {
+                        $.get('/YourController/GetCities', { stateID: selectedStateID }, function (cities) {
+                            var $city = $('#CityID');
+                            $city.empty().append('<option value="">--Select City--</option>');
+                            $.each(cities, function (i, city) {
+                                $city.append(`<option value="${city.CityID}" ${city.CityID == selectedCityID ? 'selected' : ''}>${city.CityName}</option>`);
+                            });
+                        });
+                    }
+                });
+            }
+        });
+    });
+    </script>
+
+}

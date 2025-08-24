@@ -1,0 +1,345 @@
+﻿@*@model ADOExample.Models.Product
+
+    @{
+        ViewBag.Title = "Create";
+    }
+
+    <h2>Create</h2>
+    @if (TempData["ErrorMsg"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMsg"]
+        </div>
+    }
+    else if (TempData["SuccessMsg"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMsg"]
+        </div>
+    }
+
+
+    @using (Html.BeginForm("Create", "Product", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="form-horizontal">
+            <h4>Product</h4>
+            <hr />
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+            <div class="form-group">
+                @Html.LabelFor(model => model.ProductName, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.ProductName, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.ProductName, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.Price, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.Price, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Price, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.Qty, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.Qty, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Qty, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.Remarks, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.Remarks, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Remarks, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+
+
+
+            <div class="form-group">
+                @Html.Label("Country", htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    <select id="CountryID" name="CountryID" class="form-control">
+                        <option value="">--Select Country--</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                @Html.Label("State", htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    <select id="StateID" name="StateID" class="form-control">
+                        <option value="">--Select State--</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                @Html.Label("City", htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    <select id="CityID" name="CityID" class="form-control">
+                        <option value="">--Select City--</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                @Html.Label("Upload File", htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    <input type="file" name="File" class="form-control" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="col-md-offset-2 col-md-10">
+                    <input type="submit" value="Create" class="btn btn-default" />
+                </div>
+            </div>
+        </div>
+    }
+
+    <div>
+        @Html.ActionLink("Back to List", "Index")
+    </div>
+
+    @section Scripts {
+        @Scripts.Render("~/bundles/jqueryval")
+
+        <script>
+            $(document).ready(function () {
+
+                // Load Countries on page load
+                $.getJSON("/Product/GetCountries", function (data) {
+                    $.each(data, function (i, country) {
+                        $('#CountryID').append($('<option>', {
+                            value: country.CountryID,
+                            text: country.CountryName
+                        }));
+                    });
+                });
+
+                // Load States when country changes
+                $('#CountryID').change(function () {
+                    var countryID = $(this).val();
+                    $('#StateID').empty().append('<option>--Select State--</option>');
+                    $('#CityID').empty().append('<option>--Select City--</option>');
+
+                    if (countryID !== "") {
+                        $.getJSON("/Product/GetStates", { countryID: countryID }, function (data) {
+                            $.each(data, function (i, state) {
+                                $('#StateID').append($('<option>', {
+                                    value: state.StateID,
+                                    text: state.StateName
+                                }));
+                            });
+                        });
+                    }
+                });
+
+                // Load Cities when state changes
+                $('#StateID').change(function () {
+                    var stateID = $(this).val();
+                    $('#CityID').empty().append('<option>--Select City--</option>');
+
+                    if (stateID !== "") {
+                        $.getJSON("/Product/GetCities", { stateID: stateID }, function (data) {
+                            $.each(data, function (i, city) {
+                                $('#CityID').append($('<option>', {
+                                    value: city.CityID,
+                                    text: city.CityName
+                                }));
+                            });
+                        });
+                    }
+                });
+            });
+        </script>
+
+    }*@
+
+@model ADOExample.Models.Product
+
+@{
+    ViewBag.Title = "Create Product";
+}
+
+<h2 class="mt-4 mb-4 text-center">Create Product</h2>
+
+<!-- Display Success or Error Message -->
+@if (TempData["ErrorMsg"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMsg"]</div>
+}
+else if (TempData["SuccessMsg"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMsg"]</div>
+}
+
+<link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+
+<!-- Center the Form -->
+<div class="container">
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+            <!-- Product Form -->
+            @using (Html.BeginForm("Create", "Product", FormMethod.Post, new { enctype = "multipart/form-data" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="alert-success">
+                    <div class="card-header bg-primary text-white">
+                        Product Details
+                    </div>
+                    <div class="card-body">
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                        <div class="mb-3 row">
+                            @Html.LabelFor(model => model.ProductName, htmlAttributes: new { @class = "col-md-2 col-form-label" })
+                            <div class="col-md-10">
+                                @Html.EditorFor(model => model.ProductName, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.ProductName, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="mb-3 row">
+                            @Html.LabelFor(model => model.Price, htmlAttributes: new { @class = "col-md-2 col-form-label" })
+                            <div class="col-md-10">
+                                @Html.EditorFor(model => model.Price, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Price, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="mb-3 row">
+                            @Html.LabelFor(model => model.Qty, htmlAttributes: new { @class = "col-md-2 col-form-label" })
+                            <div class="col-md-10">
+                                @Html.EditorFor(model => model.Qty, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Qty, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="mb-3 row">
+                            @Html.LabelFor(model => model.Remarks, htmlAttributes: new { @class = "col-md-2 col-form-label" })
+                            <div class="col-md-10">
+                                @Html.EditorFor(model => model.Remarks, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Remarks, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <!-- Country Dropdown -->
+                        <div class="mb-3 row">
+                            <label class="col-md-2 col-form-label">Country</label>
+                            <div class="col-md-10">
+                                <select id="CountryID" name="CountryID" class="form-control">
+                                    <option value="">--Select Country--</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- State Dropdown -->
+                        <div class="mb-3 row">
+                            <label class="col-md-2 col-form-label">State</label>
+                            <div class="col-md-10">
+                                <select id="StateID" name="StateID" class="form-control">
+                                    <option value="">--Select State--</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- City Dropdown -->
+                        <div class="mb-3 row">
+                            <label class="col-md-2 col-form-label">City</label>
+                            <div class="col-md-10">
+                                <select id="CityID" name="CityID" class="form-control">
+                                    <option value="">--Select City--</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- File Upload -->
+                        <div class="mb-3 row">
+                            <label class="col-md-2 col-form-label">Upload File</label>
+                            <div class="col-md-10">
+                                <input type="file" name="File" class="form-control" />
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="mb-3 row">
+                            <div class="col-md-10 offset-md-2">
+                                <input type="submit" value="Create" class="btn btn-success" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Back to List -->
+            <div class="mt-3 text-center">
+                @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-secondary" })
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        $(document).ready(function () {
+            // Load Countries
+            $.getJSON("/Product/GetCountries", function (data) {
+                $.each(data, function (i, country) {
+                    $('#CountryID').append($('<option>', {
+                        value: country.CountryID,
+                        text: country.CountryName
+                    }));
+                });
+            });
+
+            // Load States based on Country
+            $('#CountryID').change(function () {
+                var countryID = $(this).val();
+                $('#StateID').empty().append('<option>--Select State--</option>');
+                $('#CityID').empty().append('<option>--Select City--</option>');
+
+                if (countryID !== "") {
+                    $.getJSON("/Product/GetStates", { countryID: countryID }, function (data) {
+                        $.each(data, function (i, state) {
+                            $('#StateID').append($('<option>', {
+                                value: state.StateID,
+                                text: state.StateName
+                            }));
+                        });
+                    });
+                }
+            });
+
+            // Load Cities based on State
+            $('#StateID').change(function () {
+                var stateID = $(this).val();
+                $('#CityID').empty().append('<option>--Select City--</option>');
+
+                if (stateID !== "") {
+                    $.getJSON("/Product/GetCities", { stateID: stateID }, function (data) {
+                        $.each(data, function (i, city) {
+                            $('#CityID').append($('<option>', {
+                                value: city.CityID,
+                                text: city.CityName
+                            }));
+                        });
+                    });
+                }
+            });
+        });
+    </script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+}
+
+
+
